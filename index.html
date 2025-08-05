@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Consulta: Faturamento Mensal e Acumulado</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f9f9f9;
+      padding: 30px;
+      max-width: 900px;
+      margin: auto;
+      margin-right: 250px;
+    }
+
+    h1 {
+      color: #004879;
+    }
+
+    pre {
+      background: #111;
+      color: #fff;
+      padding: 15px;
+      border-radius: 8px;
+      white-space: pre-wrap;
+    }
+
+    .bloco {
+      background-color: #e9f5ff;
+      padding: 20px;
+      border-left: 5px solid #0077b6;
+      margin: 20px 0;
+      border-radius: 5px;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    table,
+    th,
+    td {
+      border: 1px solid #aaa;
+    }
+
+    th,
+    td {
+      padding: 10px;
+      text-align: center;
+    }
+
+    th {
+      background-color: #d6eaf8;
+    }
+
+    #sidebar {
+      position: fixed;
+      top: 30px;
+      /* mesmo padding-top do body */
+      right: 30px;
+      /* mesmo padding-right do body */
+      width: 200px;
+      max-height: calc(100vh - 60px);
+      overflow-y: auto;
+      background-color: #fff;
+      border: 1px solid #ccc;
+      padding: 15px;
+      border-radius: 5px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    #sidebar h2 {
+      font-size: 16px;
+      margin-top: 0;
+      color: #004879;
+    }
+
+    #sidebar ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    #sidebar li {
+      margin: 8px 0;
+    }
+
+    #sidebar a {
+      text-decoration: none;
+      color: #0077b6;
+      font-size: 14px;
+    }
+
+    #sidebar a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav id="sidebar">
+    <h2>Conteúdo</h2>
+    <ul>
+      <li><a href="#faturamento-mensal">📊 Faturamento Mensal e Acumulado</a></li>
+      <li><a href="#top5-produtos">🥇 Top 5 produtos mais vendidos</a></li>
+      <li><a href="#ticket-medio">💰 Análise de ticket médio</a></li>
+      <li><a href="#conversao-canal">📈 Conversão por canal de venda</a></li>
+      <li><a href="#rfm-score">📊 RFM Score</a></li>
+      <li><a href="#churn">📉 Análise de churn</a></li>
+      <li><a href="#heatmap-vendas">🔥 Mapa de calor de vendas</a></li>
+      <li><a href="#dashboard-kpis">🎯 Dashboard de KPIs</a></li>
+      <li><a href="#ranking-regioes">📍 Ranking de Regiões</a></li>
+      <li><a href="#variacao-mensal">📈 Variação Percentual Mês a Mês</a></li>
+      <li><a href="#maior-margem">💰 Produtos com Maior Margem</a></li>
+      <li><a href="#novos-clientes">📈 Evolução de Novos Clientes</a></li>
+      <li><a href="#itens-por-pedido">🧺 Média de Itens por Pedido</a></li>
+      <li><a href="#tempo-entre-compras">⏱️ Tempo Médio entre Compras</a></li>
+      <li><a href="#comportamento-consumo">📈 Clientes que Mudar</a></li>
+      <li><a href="#atraso-entrega">🚚 Percentual de Atraso</a></li>
+      <li><a href="#estoque-parado">🧊 Estoque Parado</a></li>
+      <li><a href="#participacao-canais">🥧 Participação de Canais</a></li>
+      <li><a href="#crescimento-regiao">📈 Crescimento por Região</a></li>
+      <li><a href="#sazonalidade">📆 Sazonalidade por Tipo</a></li>
+    </ul>
+  </nav>
+
+  <h1 id="faturamento-mensal">📊 Faturamento Mensal e Acumulado</h1>
+
+  <h2>Consulta SQL</h2>
+  <pre><code>SELECT 
+  DATE_TRUNC('month', data_venda) AS mes,
+  SUM(valor_total) AS faturamento_mensal,
+  SUM(SUM(valor_total)) OVER (ORDER BY DATE_TRUNC('month', data_venda)) AS faturamento_acumulado
+FROM vendas
+GROUP BY mes
+ORDER BY mes;</code></pre>
+
+  <div class="bloco">
+    <h3>🧠 Para que serve?</h3>
+    <p>Gráfico de <strong>barras (mensal)</strong> + <strong>linha (acumulado)</strong>. Excelente para visão geral de
+      receita no tempo.</p>
+  </div>
+
+  <div class="bloco">
+    <h3>🔍 Explicação passo a passo</h3>
+    <ul>
+      <li><strong>SELECT</strong>: define as colunas de saída.</li>
+      <li><strong>DATE_TRUNC('month', data_venda) AS mes</strong>: trunca a data para o 1º dia do mês (ex: 2025-08-04 →
+        2025-08-01).</li>
+      <li><strong>SUM(valor_total) AS faturamento_mensal</strong>: soma o total de vendas no mês.</li>
+      <li><strong>SUM(...) OVER (ORDER BY ...)</strong>: soma acumulada mês a mês.</li>
+      <li><strong>FROM vendas</strong>: usa os dados da tabela de vendas.</li>
+      <li><strong>GROUP BY mes</strong>: agrupa por mês truncado.</li>
+      <li><strong>ORDER BY mes</strong>: ordena cronologicamente.</li>
+    </ul>
+  </div>
+
+  <div class="bloco">
+    <h3>🧾 Exemplo de Saída</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Mês</th>
+          <th>Faturamento Mensal</th>
+          <th>Faturamento Acumulado</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>2025-01-01</td>
+          <td>R$ 10.000,00</td>
+          <td>R$ 10.000,00</td>
+        </tr>
+        <tr>
+          <td>2025-02-01</td>
+          <td>R$ 12.000,00</td>
+          <td>R$ 22.000,00</td>
+        </tr>
+        <tr>
+          <td>2025-03-01</td>
+          <td>R$ 8.000,00</td>
+          <td>R$ 30.000,00</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h1 id="top5-produtos">🥇 Top 5 produtos mais vendidos por unidade</h1>
+
+  <h2>Consulta SQL</h2>
+  <pre><code>SELECT produto_id, produto_nome, SUM(quantidade) AS total_vendido
+FROM vendas
+GROUP BY produto_id, produto_nome
+ORDER BY total_vendido DESC
+LIMIT 5;</code></pre>
+
+  <div class="bloco">
+    <h3>🧠 Para que serve?</h3>
+    <p>Painel de <strong>bestsellers</strong>. Ideal para <strong>gráficos de barras</strong> ou <strong>tabelas
+        dinâmicas</strong> com os produtos mais vendidos por unidade.</p>
+  </div>
+
+  <div class="bloco">
+    <h3>🔍 Explicação passo a passo</h3>
+    <ul>
+      <li><strong>SELECT produto_id, produto_nome, SUM(quantidade) AS total_vendido</strong>: seleciona o código, nome e
+        quantidade total vendida de cada produto.</li>
+      <li><strong>FROM vendas</strong>: a consulta é feita na tabela <code>vendas</code>, que contém os registros dos
+        pedidos.</li>
+      <li><strong>GROUP BY produto_id, produto_nome</strong>: agrupa os dados por produto, garantindo o cálculo correto
+        da soma.</li>
+      <li><strong>ORDER BY total_vendido DESC</strong>: ordena os produtos do mais vendido para o menos vendido.</li>
+      <li><strong>LIMIT 5</strong>: exibe apenas os 5 produtos mais vendidos.</li>
+    </ul>
+  </div>
+
+  <div class="bloco">
+    <h3>🧾 Exemplo de Saída</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>produto_id</th>
+          <th>produto_nome</th>
+          <th>total_vendido</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>101</td>
+          <td>Arroz Tipo 1</td>
+          <td>6.800</td>
+        </tr>
+        <tr>
+          <td>115</td>
+          <td>Feijão Carioca</td>
+          <td>5.200</td>
+        </tr>
+        <tr>
+          <td>220</td>
+          <td>Óleo de Soja</td>
+          <td>4.900</td>
+        </tr>
+        <tr>
+          <td>108</td>
+          <td>Leite Integral</td>
+          <td>4.800</td>
+        </tr>
+        <tr>
+          <td>187</td>
+          <td>Açúcar Refinado</td>
+          <td>4.750</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h1 id="ticket-medio">💰 Análise de ticket médio por cliente</h1>
+
+  <h2>Consulta SQL</h2>
+  <pre><code>SELECT cliente_id,
+       COUNT(*) AS num_compras,
+       SUM(valor_total) AS total_gasto,
+       AVG(valor_total) AS ticket_medio
+FROM vendas
+GROUP BY cliente_id
+ORDER BY ticket_medio DESC;</code></pre>
+
+  <div class="bloco">
+    <h3>🧠 Para que serve?</h3>
+    <p>Entender o <strong>comportamento de consumo</strong> dos clientes e identificar os <strong>clientes
+        premium</strong> com maior ticket médio.</p>
+  </div>
+
+  <div class="bloco">
+    <h3>🔍 Explicação passo a passo</h3>
+    <ul>
+      <li><strong>SELECT cliente_id</strong>: seleciona o identificador único de cada cliente. Cada linha será um
+        cliente diferente.</li>
+      <li><strong>COUNT(*) AS num_compras</strong>: conta quantas compras (linhas) esse cliente fez na tabela
+        <code>vendas</code>.
+      </li>
+      <li><strong>SUM(valor_total) AS total_gasto</strong>: soma o total gasto por cada cliente em todas as compras.
+      </li>
+      <li><strong>AVG(valor_total) AS ticket_medio</strong>: calcula a média de valor por compra — ou seja, o ticket
+        médio.</li>
+      <li><strong>FROM vendas</strong>: os dados vêm da tabela <code>vendas</code>, onde estão registrados os pedidos.
+      </li>
+      <li><strong>GROUP BY cliente_id</strong>: agrupa os dados por cliente para aplicar as funções de agregação
+        corretamente.</li>
+      <li><strong>ORDER BY ticket_medio DESC</strong>: ordena do maior para o menor ticket médio, destacando os clientes
+        mais valiosos no topo.</li>
+    </ul>
+  </div>
+
+  <div class="bloco">
+    <h3>🧾 Exemplo de Saída</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>cliente_id</th>
+          <th>num_compras</th>
+          <th>total_gasto</th>
+          <th>ticket_medio</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>982</td>
+          <td>2</td>
+          <td>R$ 1.000,00</td>
+          <td>R$ 500,00</td>
+        </tr>
+        <tr>
+          <td>174</td>
+          <td>3</td>
+          <td>R$ 1.200,00</td>
+          <td>R$ 400,00</td>
+        </tr>
+        <tr>
+          <td>405</td>
+          <td>8</td>
+          <td>R$ 2.400,00</td>
+          <td>R$ 300,00</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h1 id="conversao-canal">📈 Conversão por canal de venda</h1>
+
+  <h2>Consulta SQL</h2>
+  <pre><code>SELECT canal_venda,
+       COUNT(DISTINCT cliente_id) AS clientes_atingidos,
+       COUNT(*) AS pedidos,
+       ROUND(COUNT(*) * 1.0 / COUNT(DISTINCT cliente_id), 2) AS conversao_media
+FROM vendas
+GROUP BY canal_venda;</code></pre>
+
+  <div class="bloco">
+    <h3>🧠 Para que serve?</h3>
+    <p>Relatório de <strong>performance por canal</strong>. Ideal para <strong>dashboards de marketing</strong> ou
+      vendas <strong>omnichannel</strong>.</p>
+  </div>
+
+  <div class="bloco">
+    <h3>🔍 Explicação passo a passo</h3>
+    <ul>
+      <li><strong>SELECT canal_venda</strong>: seleciona o canal pelo qual a venda foi realizada (ex.: loja física, app,
+        website).</li>
+      <li><strong>COUNT(DISTINCT cliente_id) AS clientes_atingidos</strong>: conta quantos clientes únicos compraram por
+        esse canal.</li>
+      <li><strong>COUNT(*) AS pedidos</strong>: total de pedidos feitos no canal (pode incluir clientes repetidos).</li>
+      <li><strong>ROUND(COUNT(*) * 1.0 / COUNT(DISTINCT cliente_id), 2) AS conversao_media</strong>: média de pedidos
+        por cliente no canal. Usa <code>1.0</code> para garantir resultado decimal e <code>ROUND(..., 2)</code> para
+        arredondar para 2 casas decimais.</li>
+      <li><strong>FROM vendas</strong>: os dados vêm da tabela <code>vendas</code>, com registros de clientes, pedidos e
+        canais.</li>
+      <li><strong>GROUP BY canal_venda</strong>: agrupa os dados por canal, permitindo calcular as métricas para cada um
+        separadamente.</li>
+    </ul>
+  </div>
+
+  <div class="bloco">
+    <h3>🧾 Exemplo de Saída</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>canal_venda</th>
+          <th>clientes_atingidos</th>
+          <th>pedidos</th>
+          <th>conversao_media</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Loja Física</td>
+          <td>150</td>
+          <td>200</td>
+          <td>1.33</td>
+        </tr>
+        <tr>
+          <td>Aplicativo</td>
+          <td>120</td>
+          <td>180</td>
+          <td>1.50</td>
+        </tr>
+        <tr>
+          <td>Website</td>
+          <td>300</td>
+          <td>305</td>
+          <td>1.02</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h1 id="rfm-score">📊 RFM Score (Recência, Frequência, Monetário)</h1>
+
+  <h2>Consulta SQL</h2>
+  <pre><code>WITH base_rfm AS (
+  SELECT 
+    cliente_id,
+    MAX(data_venda) AS ultima_compra,
+    COUNT(*) AS frequencia,
+    SUM(valor_total) AS monetario
+  FROM vendas
+  GROUP BY cliente_id
+),
+pontuado AS (
+  SELECT *,
+    DATE_PART('day', CURRENT_DATE - ultima_compra) AS recencia
+  FROM base_rfm
+)
+SELECT *,
+  CASE 
+    WHEN recencia <= 30 THEN 5
+    WHEN recencia <= 60 THEN 4
+    WHEN recencia <= 90 THEN 3
+    ELSE 1
+  END AS score_recencia
+FROM pontuado;</code></pre>
+
+  <div class="bloco">
+    <h3>🧠 Para que serve?</h3>
+    <p>Segmentação de <strong>clientes</strong> com base em três dimensões: <strong>recência</strong>,
+      <strong>frequência</strong> e <strong>valor monetário</strong>. Ideal para dashboards de CRM, campanhas de
+      fidelização e marketing direcionado.
+    </p>
+  </div>
+
+  <div class="bloco">
+    <h3>🔍 Explicação passo a passo</h3>
+    <ul>
+      <li><strong>WITH base_rfm AS (...)</strong>: cria uma CTE que calcula as três métricas do modelo RFM.</li>
+      <li><strong>MAX(data_venda)</strong>: captura a última data de compra do cliente (recência).</li>
+      <li><strong>COUNT(*)</strong>: conta o número total de compras realizadas (frequência).</li>
+      <li><strong>SUM(valor_total)</strong>: soma o valor total gasto pelo cliente (monetário).</li>
+      <li><strong>pontuado AS (...)</strong>: outra CTE que calcula a <code>recência</code> em dias desde a última
+        compra.</li>
+      <li><strong>DATE_PART('day', CURRENT_DATE - ultima_compra)</strong>: retorna quantos dias se passaram desde a
+        última compra.</li>
+      <li><strong>CASE ... END AS score_recencia</strong>: atribui um score com base nos dias de inatividade:
+        <ul>
+          <li><code>5</code>: até 30 dias (cliente muito recente).</li>
+          <li><code>4</code>: entre 31 e 60 dias.</li>
+          <li><code>3</code>: entre 61 e 90 dias.</li>
+          <li><code>1</code>: acima de 90 dias (cliente inativo).</li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+
+  <div class="bloco">
+    <h3>🧾 Exemplo de Saída</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>cliente_id</th>
+          <th>ultima_compra</th>
+          <th>frequencia</th>
+          <th>monetario</th>
+          <th>recencia</th>
+          <th>score_recencia</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>101</td>
+          <td>2025-08-02</td>
+          <td>6</td>
+          <td>R$ 2.800,00</td>
+          <td>3</td>
+          <td>5</td>
+        </tr>
+        <tr>
+          <td>102</td>
+          <td>2025-07-01</td>
+          <td>3</td>
+          <td>R$ 1.250,00</td>
+          <td>35</td>
+          <td>4</td>
+        </tr>
+        <tr>
+          <td>103</td>
+          <td>2025-05-10</td>
+          <td>8</td>
+          <td>R$ 4.950,00</td>
+          <td>87</td>
+          <td>3</td>
+        </tr>
+        <tr>
+          <td>104</td>
+          <td>2025-03-05</td>
+          <td>2</td>
+          <td>R$ 380,00</td>
+          <td>150</td>
+          <td>1</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h1 id="churn">📉 Análise de churn (clientes inativos)</h1>
+
+  <h2>Consulta SQL</h2>
+  <pre><code>SELECT cliente_id,
+       MAX(data_venda) AS ultima_compra,
+       DATE_PART('day', CURRENT_DATE - MAX(data_venda)) AS dias_sem_comprar
+FROM vendas
+GROUP BY cliente_id
+HAVING DATE_PART('day', CURRENT_DATE - MAX(data_venda)) > 90
+ORDER BY dias_sem_comprar DESC;</code></pre>
+
+  <div class="bloco">
+    <h3>🧠 Para que serve?</h3>
+    <p>Indicador para <strong>dashboards de retenção</strong> ou <strong>churn</strong>. Identifica quais clientes estão
+      inativos e há quanto tempo.</p>
+  </div>
+
+  <div class="bloco">
+    <h3>🔍 Explicação passo a passo</h3>
+    <ul>
+      <li><strong>SELECT cliente_id</strong>: seleciona o identificador único do cliente.</li>
+      <li><strong>MAX(data_venda) AS ultima_compra</strong>: retorna a data da última compra feita por cada cliente.
+      </li>
+      <li><strong>DATE_PART('day', CURRENT_DATE - MAX(data_venda)) AS dias_sem_comprar</strong>: calcula quantos dias se
+        passaram desde a última compra.</li>
+      <li><strong>FROM vendas</strong>: usa a tabela <code>vendas</code> como base de dados.</li>
+      <li><strong>GROUP BY cliente_id</strong>: agrupa os dados por cliente para que as agregações funcionem
+        corretamente.</li>
+      <li><strong>HAVING DATE_PART(...) > 90</strong>: filtra para mostrar apenas os clientes que não compram há mais de
+        90 dias.</li>
+      <li><strong>ORDER BY dias_sem_comprar DESC</strong>: classifica os clientes inativos do mais antigo para o mais
+        recente.</li>
+    </ul>
+  </div>
+
+  <div class="bloco">
+    <h3>🧾 Exemplo de Saída</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>cliente_id</th>
+          <th>ultima_compra</th>
+          <th>dias_sem_comprar</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>104</td>
+          <td>2025-02-10</td>
+          <td>177</td>
+        </tr>
+        <tr>
+          <td>117</td>
+          <td>2025-03-25</td>
+          <td>134</td>
+        </tr>
+        <tr>
+          <td>191</td>
+          <td>2025-04-05</td>
+          <td>123</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h1 id="heatmap-vendas">🔥 Mapa de calor de vendas por dia e hora</h1>
+
+  <h2>Consulta SQL</h2>
+  <pre><code>SELECT
+  EXTRACT(DOW FROM data_venda) AS dia_semana,
+  EXTRACT(HOUR FROM data_venda) AS hora,
+  COUNT(*) AS pedidos
+FROM vendas
+GROUP BY dia_semana, hora
+ORDER BY dia_semana, hora;</code></pre>
+
+  <div class="bloco">
+    <h3>🧠 Para que serve?</h3>
+    <p>Gera um <strong>heatmap (mapa de calor)</strong> que mostra os dias e horários com mais vendas. Excelente para
+      <strong>operações, logística e planejamento de equipe</strong>.
+    </p>
+  </div>
+
+  <div class="bloco">
+    <h3>🔍 Explicação passo a passo</h3>
+    <ul>
+      <li><strong>SELECT</strong>: início da consulta SQL, indicando que vamos escolher colunas específicas e aplicar
+        funções agregadas.</li>
+      <li><strong>EXTRACT(DOW FROM data_venda) AS dia_semana</strong>: extrai o número do dia da semana (0 a 6) da data
+        da venda (0 = Domingo, 6 = Sábado).</li>
+      <li><strong>EXTRACT(HOUR FROM data_venda) AS hora</strong>: extrai a hora do dia (0 a 23) da venda.</li>
+      <li><strong>COUNT(*) AS pedidos</strong>: conta quantos pedidos aconteceram naquela combinação de dia e hora.</li>
+      <li><strong>FROM vendas</strong>: usa os dados da tabela <code>vendas</code>.</li>
+      <li><strong>GROUP BY dia_semana, hora</strong>: agrupa os dados por dia da semana e hora para aplicar as
+        contagens.</li>
+      <li><strong>ORDER BY dia_semana, hora</strong>: ordena os resultados do Domingo à Sábado, e da meia-noite à 23h
+        dentro de cada dia.</li>
+    </ul>
+  </div>
+
+  <div class="bloco">
+    <h3>🧾 Exemplo de Saída</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>dia_semana</th>
+          <th>hora</th>
+          <th>pedidos</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>0 (Dom)</td>
+          <td>10</td>
+          <td>35</td>
+        </tr>
+        <tr>
+          <td>0 (Dom)</td>
+          <td>11</td>
+          <td>41</td>
+        </tr>
+        <tr>
+          <td>1 (Seg)</td>
+          <td>14</td>
+          <td>58</td>
+        </tr>
+        <tr>
+          <td>2 (Ter)</td>
+          <td>09</td>
+          <td>63</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h1 id="dashboard-kpis">🎯 Dashboard de KPIs</h1>
+
+  <h2>Consulta SQL</h2>
+  <pre><code>SELECT
+  COUNT(DISTINCT cliente_id) AS clientes_ativos,
+  COUNT(*) AS total_pedidos,
+  SUM(valor_total) AS receita_total,
+  ROUND(AVG(valor_total), 2) AS ticket_medio
+FROM vendas
+WHERE data_venda BETWEEN CURRENT_DATE - INTERVAL '30 days' AND CURRENT_DATE;</code></pre>
+
+  <div class="bloco">
+    <h3>🧠 Para que serve?</h3>
+    <p>Resumo mensal para um painel de <strong>BI</strong>, exibindo os principais indicadores (KPIs): clientes ativos,
+      total de pedidos, receita e ticket médio.</p>
+  </div>
+
+  <div class="bloco">
+    <h3>🔍 Explicação passo a passo</h3>
+    <ul>
+      <li><strong>SELECT</strong>: início da consulta, definindo as métricas que serão retornadas.</li>
+      <li><strong>COUNT(DISTINCT cliente_id) AS clientes_ativos</strong>: conta os clientes únicos que compraram nos
+        últimos 30 dias.</li>
+      <li><strong>COUNT(*) AS total_pedidos</strong>: conta o número total de pedidos realizados no período.</li>
+      <li><strong>SUM(valor_total) AS receita_total</strong>: soma o valor de todas as vendas no intervalo de tempo.
+      </li>
+      <li><strong>ROUND(AVG(valor_total), 2) AS ticket_medio</strong>: calcula a média de valor por pedido, arredondando
+        para 2 casas decimais.</li>
+      <li><strong>FROM vendas</strong>: usa a tabela <code>vendas</code> como base da consulta.</li>
+      <li><strong>WHERE data_venda BETWEEN CURRENT_DATE - INTERVAL '30 days' AND CURRENT_DATE</strong>: considera apenas
+        vendas feitas nos últimos 30 dias.</li>
+    </ul>
+  </div>
+
+  <div class="bloco">
+    <h3>🧾 Exemplo de Saída</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>clientes_ativos</th>
+          <th>total_pedidos</th>
+          <th>receita_total</th>
+          <th>ticket_medio</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>215</td>
+          <td>340</td>
+          <td>R$ 95.000,00</td>
+          <td>R$ 279,41</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h1 id="ranking-regioes">📍 Ranking de Regiões com Maior Receita</h1>
+
+  <h2>Consulta SQL</h2>
+  <pre><code>SELECT estado, cidade, SUM(valor_total) AS receita
+FROM vendas
+GROUP BY estado, cidade
+ORDER BY receita DESC;</code></pre>
+
+  <div class="bloco">
+    <h3>🧠 Para que serve?</h3>
+    <p>Usado para exibir <strong>mapas geográficos</strong> ou <strong>gráficos de colunas</strong> com a receita por
+      localidade (estado e cidade).</p>
+  </div>
+
+  <div class="bloco">
+    <h3>🔍 Explicação passo a passo</h3>
+    <ul>
+      <li><strong>SELECT estado, cidade, SUM(valor_total) AS receita</strong>: retorna a receita total por cidade e
+        estado.</li>
+      <li><strong>estado</strong>: unidade federativa (ex: SP, RJ, MG...).</li>
+      <li><strong>cidade</strong>: município onde ocorreu a venda.</li>
+      <li><strong>SUM(valor_total)</strong>: soma todas as vendas daquela localidade.</li>
+      <li><strong>FROM vendas</strong>: usa os dados da tabela <code>vendas</code>, que deve conter as colunas
+        necessárias.</li>
+      <li><strong>GROUP BY estado, cidade</strong>: agrupa os dados para somar por localidade.</li>
+      <li><strong>ORDER BY receita DESC</strong>: ordena do maior para o menor faturamento.</li>
+    </ul>
+  </div>
+
+  <div class="bloco">
+    <h3>🧾 Exemplo de Saída</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Estado</th>
+          <th>Cidade</th>
+          <th>Receita</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>SP</td>
+          <td>São Paulo</td>
+          <td>R$ 450.000,00</td>
+        </tr>
+        <tr>
+          <td>RJ</td>
+          <td>Rio de Janeiro</td>
+          <td>R$ 320.000,00</td>
+        </tr>
+        <tr>
+          <td>MG</td>
+          <td>Belo Horizonte</td>
+          <td>R$ 280.000,00</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h1 id="variacao-mensal">📈 Variação Percentual Mês a Mês (KPI de Crescimento)</h1>
+
+  <h2>Consulta SQL</h2>
+  <pre><code>WITH mensal AS (
+  SELECT DATE_TRUNC('month', data_venda) AS mes, SUM(valor_total) AS receita
+  FROM vendas
+  GROUP BY mes
+),
+variacao AS (
+  SELECT 
+    mes,
+    receita,
+    LAG(receita) OVER (ORDER BY mes) AS receita_anterior,
+    ROUND(((receita - LAG(receita) OVER (ORDER BY mes)) / LAG(receita) OVER (ORDER BY mes)) * 100, 2) AS variacao_percentual
+  FROM mensal
+)
+SELECT * FROM variacao;</code></pre>
+
+  <div class="bloco">
+    <h3>🧠 Para que serve?</h3>
+    <p>Usado em <strong>cartões de KPI</strong> com variação percentual de receita, como: <em>+7.4% vs mês
+        anterior</em>.</p>
+  </div>
+
+  <div class="bloco">
+    <h3>🔍 Explicação passo a passo</h3>
+    <ul>
+      <li><strong>WITH mensal AS (...)</strong>: cria uma subconsulta com a <strong>receita total por mês</strong>.</li>
+      <li><strong>DATE_TRUNC('month', data_venda)</strong>: trunca a data para o 1º dia do mês.</li>
+      <li><strong>SUM(valor_total)</strong>: soma todas as vendas do mês.</li>
+      <li><strong>variacao AS (...)</strong>: calcula a <strong>diferença percentual</strong> entre os meses.</li>
+      <li><strong>LAG(receita)</strong>: pega a receita do mês anterior.</li>
+      <li><strong>ROUND(..., 2)</strong>: arredonda a variação para 2 casas decimais.</li>
+      <li><strong>SELECT * FROM variacao</strong>: exibe os resultados com <strong>crescimento mês a mês</strong>.</li>
+    </ul>
+  </div>
+
+  <div class="bloco">
+    <h3>🧾 Exemplo de Saída</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Mês</th>
+          <th>Receita</th>
+          <th>Receita Anterior</th>
+          <th>Variação %</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>2025-01-01</td>
+          <td>R$ 100.000</td>
+          <td>—</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>2025-02-01</td>
+          <td>R$ 120.000</td>
+          <td>R$ 100.000</td>
+          <td>20.00%</td>
+        </tr>
+        <tr>
+          <td>2025-03-01</td>
+          <td>R$ 90.000</td>
+          <td>R$ 120.000</td>
+          <td>-25.00%</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h1 id="maior-margem">💰 Produtos com Maior Margem de Lucro</h1>
+
+  <h2>Consulta SQL</h2>
+  <pre><code>SELECT
+  produto_id,
+  produto_nome,
+  AVG(preco_venda - custo_unitario) AS margem_media,
+  SUM(quantidade * (preco_venda - custo_unitario)) AS lucro_total
+FROM vendas
+GROUP BY produto_id, produto_nome
+ORDER BY lucro_total DESC;</code></pre>
+
+  <div class="bloco">
+    <h3>🧠 Para que serve?</h3>
+    <p>Lista os <strong>produtos mais lucrativos</strong> por unidade e no total. Ideal para decisões de
+      <strong>portfólio de produtos</strong> e gestão de lucratividade.
+    </p>
+  </div>
+
+  <div class="bloco">
+    <h3>🔍 Explicação passo a passo</h3>
+    <ul>
+      <li><strong>SELECT</strong>: define os campos a serem retornados — produto, margem e lucro total.</li>
+      <li><strong>produto_id</strong>: identifica o produto (chave única para agrupamento).</li>
+      <li><strong>produto_nome</strong>: nome ou descrição do produto para visualização.</li>
+      <li><strong>AVG(preco_venda - custo_unitario)</strong>: calcula a <strong>margem de lucro unitária média</strong>.
+      </li>
+      <li><strong>SUM(quantidade * (preco_venda - custo_unitario))</strong>: calcula o <strong>lucro total</strong>
+        acumulado por produto.</li>
+      <li><strong>FROM vendas</strong>: os dados vêm da tabela de vendas.</li>
+      <li><strong>GROUP BY produto_id, produto_nome</strong>: agrupa os dados por produto.</li>
+      <li><strong>ORDER BY lucro_total DESC</strong>: ordena do produto mais lucrativo para o menos.</li>
+    </ul>
+  </div>
+
+  <div class="bloco">
+    <h3>🧾 Exemplo de Saída</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>ID do Produto</th>
+          <th>Nome do Produto</th>
+          <th>Margem Média</th>
+          <th>Lucro Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>101</td>
+          <td>Queijo Parmesão</td>
+          <td>R$ 4,75</td>
+          <td>R$ 12.300,00</td>
+        </tr>
+        <tr>
+          <td>108</td>
+          <td>Leite Integral</td>
+          <td>R$ 0,95</td>
+          <td>R$ 9.100,00</td>
+        </tr>
+        <tr>
+          <td>220</td>
+          <td>Manteiga 200g</td>
+          <td>R$ 2,20</td>
+          <td>R$ 6.850,00</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h1 id="novos-clientes">📈 Evolução de Novos Clientes por Mês</h1>
+
+  <h2>Consulta SQL</h2>
+  <pre><code>SELECT
+  DATE_TRUNC('month', MIN(data_venda)) AS mes_primeira_compra,
+  COUNT(DISTINCT cliente_id) AS novos_clientes
+FROM vendas
+GROUP BY cliente_id
+ORDER BY mes_primeira_compra;</code></pre>
+
+  <div class="bloco">
+    <h3>🧠 Para que serve?</h3>
+    <p>Ideal para gráficos de <strong>linha</strong> que mostram o <strong>cadastro de novos clientes</strong> ao longo
+      do tempo.</p>
+  </div>
+
+  <div class="bloco">
+    <h3>🔍 Explicação passo a passo</h3>
+    <ul>
+      <li><strong>SELECT</strong>: define os campos a serem retornados na consulta.</li>
+      <li><strong>DATE_TRUNC('month', MIN(data_venda)) AS mes_primeira_compra</strong>: identifica o mês da
+        <strong>primeira compra</strong> de cada cliente.
+      </li>
+      <li><strong>COUNT(DISTINCT cliente_id) AS novos_clientes</strong>: conta quantos clientes únicos fizeram a
+        primeira compra em cada mês.</li>
+      <li><strong>FROM vendas</strong>: usa os dados da tabela de vendas.</li>
+      <li><strong>GROUP BY cliente_id</strong>: agrupa os dados por cliente para calcular corretamente a data da
+        primeira compra.</li>
+      <li><strong>ORDER BY mes_primeira_compra</strong>: ordena os dados cronologicamente.</li>
+    </ul>
+  </div>
+
+  <div class="bloco">
+    <h3>🧾 Exemplo de Saída</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Mês da Primeira Compra</th>
+          <th>Novos Clientes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>2024-12-01</td>
+          <td>2</td>
+        </tr>
+        <tr>
+          <td>2025-01-01</td>
+          <td>5</td>
+        </tr>
+        <tr>
+          <td>2025-02-01</td>
+          <td>9</td>
+        </tr>
+        <tr>
+          <td>2025-03-01</td>
+          <td>12</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h1 id="itens-por-pedido">🧺 Média de Itens por Pedido</h1>
+
+  <h2>Consulta SQL</h2>
+  <pre><code>SELECT
+  pedido_id,
+  COUNT(*) AS itens_por_pedido
+FROM vendas
+GROUP BY pedido_id;</code></pre>
+
+  <div class="bloco">
+    <h3>🧠 Para que serve?</h3>
+    <p>Ajuda a entender o <strong>comportamento de compra</strong> dos clientes — se costumam comprar um único item ou
+      vários por pedido. Essencial para análises de <strong>upsell</strong> e <strong>cross-sell</strong>.</p>
+  </div>
+
+  <div class="bloco">
+    <h3>🔍 Explicação passo a passo</h3>
+    <ul>
+      <li><strong>SELECT pedido_id</strong>: identifica cada pedido de forma única.</li>
+      <li><strong>COUNT(*) AS itens_por_pedido</strong>: conta quantos itens estão associados a cada pedido.</li>
+      <li><strong>FROM vendas</strong>: os dados vêm da tabela de vendas, onde cada linha representa um item vendido em
+        um pedido.</li>
+      <li><strong>GROUP BY pedido_id</strong>: agrupa os registros por pedido, permitindo calcular o número de itens por
+        pedido corretamente.</li>
+    </ul>
+  </div>
+
+  <div class="bloco">
+    <h3>🧾 Exemplo de Saída</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Pedido ID</th>
+          <th>Itens por Pedido</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1001</td>
+          <td>3</td>
+        </tr>
+        <tr>
+          <td>1002</td>
+          <td>1</td>
+        </tr>
+        <tr>
+          <td>1003</td>
+          <td>5</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h1 id="tempo-entre-compras">⏱️ Tempo Médio entre Compras por Cliente</h1>
+
+  <h2>Consulta SQL</h2>
+  <pre><code>WITH datas AS (
+  SELECT
+    cliente_id,
+    data_venda,
+    LAG(data_venda) OVER (PARTITION BY cliente_id ORDER BY data_venda) AS compra_anterior
+  FROM vendas
+)
+SELECT
+  cliente_id,
+  AVG(DATE_PART('day', data_venda - compra_anterior)) AS tempo_medio_dias
+FROM datas
+WHERE compra_anterior IS NOT NULL
+GROUP BY cliente_id;</code></pre>
+
+  <div class="bloco">
+    <h3>🧠 Para que serve?</h3>
+    <p>Excelente para medir a <strong>frequência de compra</strong> dos clientes e prever <strong>ciclos de
+        recompra</strong>.</p>
+  </div>
+
+  <div class="bloco">
+    <h3>🔍 Explicação passo a passo</h3>
+    <ul>
+      <li><strong>WITH datas AS (...) </strong>: cria uma CTE que calcula a compra anterior de cada cliente.</li>
+      <li><strong>LAG(data_venda) OVER (...) AS compra_anterior</strong>: identifica a data da compra anterior por
+        cliente, ordenada cronologicamente.</li>
+      <li><strong>AVG(DATE_PART('day', data_venda - compra_anterior))</strong>: calcula a média de dias entre as compras
+        de cada cliente.</li>
+      <li><strong>WHERE compra_anterior IS NOT NULL</strong>: remove a primeira compra de cada cliente (pois não há
+        "compra anterior").</li>
+      <li><strong>GROUP BY cliente_id</strong>: garante o cálculo da média por cliente individualmente.</li>
+    </ul>
+  </div>
+
+  <div class="bloco">
+    <h3>🧾 Exemplo de Saída</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Cliente ID</th>
+          <th>Tempo Médio (dias)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>101</td>
+          <td>34.5</td>
+        </tr>
+        <tr>
+          <td>102</td>
+          <td>18.0</td>
+        </tr>
+        <tr>
+          <td>103</td>
+          <td>91.0</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h1 id="comportamento-consumo">📈 Clientes que Aumentaram ou Diminuíram Consumo</h1>
+
+  <h2>Consulta SQL</h2>
+  <pre><code>WITH comparativo AS (
+  SELECT
+    cliente_id,
+    DATE_TRUNC('month', data_venda) AS mes,
+    SUM(valor_total) AS total_mes
+  FROM vendas
+  GROUP BY cliente_id, mes
+),
+analise AS (
+  SELECT
+    cliente_id,
+    mes,
+    total_mes,
+    LAG(total_mes) OVER (PARTITION BY cliente_id ORDER BY mes) AS total_anterior
+  FROM comparativo
+)
+SELECT *,
+  CASE
+    WHEN total_mes > total_anterior THEN 'aumentou'
+    WHEN total_mes < total_anterior THEN 'diminuiu'
+    ELSE 'estável'
+  END AS comportamento
+FROM analise
+WHERE total_anterior IS NOT NULL;</code></pre>
+
+  <div class="bloco">
+    <h3>🧠 Para que serve?</h3>
+    <p>Identifica clientes que mudaram seu padrão de compra mês a mês. Ideal para análises de
+      <strong>engajamento</strong>, <strong>retenção</strong> e <strong>ações promocionais</strong>.
+    </p>
+  </div>
+
+  <div class="bloco">
+    <h3>🔍 Explicação passo a passo</h3>
+    <ul>
+      <li><strong>WITH comparativo AS (...)</strong>: calcula o total mensal de compras por cliente.</li>
+      <li><strong>DATE_TRUNC('month', data_venda)</strong>: agrupa as vendas por mês.</li>
+      <li><strong>SUM(valor_total)</strong>: soma os valores mensais por cliente.</li>
+      <li><strong>LAG(total_mes)</strong>: traz o total do mês anterior para cada cliente.</li>
+      <li><strong>CASE WHEN ... THEN ...</strong>: compara o valor atual com o anterior e classifica como "aumentou",
+        "diminuiu" ou "estável".</li>
+      <li><strong>WHERE total_anterior IS NOT NULL</strong>: remove o primeiro mês (sem comparação).</li>
+    </ul>
+  </div>
+
+  <div class="bloco">
+    <h3>🧾 Exemplo de Saída</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Cliente ID</th>
+          <th>Mês</th>
+          <th>Total do Mês</th>
+          <th>Total Anterior</th>
+          <th>Comportamento</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>101</td>
+          <td>2025-03-01</td>
+          <td>R$ 1.200,00</td>
+          <td>R$ 950,00</td>
+          <td>Aumentou</td>
+        </tr>
+        <tr>
+          <td>101</td>
+          <td>2025-04-01</td>
+          <td>R$ 800,00</td>
+          <td>R$ 1.200,00</td>
+          <td>Diminuiu</td>
+        </tr>
+        <tr>
+          <td>102</td>
+          <td>2025-05-01</td>
+          <td>R$ 500,00</td>
+          <td>R$ 500,00</td>
+          <td>Estável</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h1 id="atraso-entrega">🚚 Percentual de Pedidos com Atraso na Entrega</h1>
+
+  <h2>Consulta SQL</h2>
+  <pre><code>SELECT
+  COUNT(*) FILTER (WHERE data_entrega > data_prevista) * 100.0 / COUNT(*) AS percentual_atraso
+FROM pedidos;</code></pre>
+
+  <div class="bloco">
+    <h3>🧠 Para que serve?</h3>
+    <p>KPI <strong>operacional</strong> para monitorar a qualidade da <strong>logística</strong> e <strong>pontualidade
+        nas entregas</strong>.</p>
+  </div>
+
+  <div class="bloco">
+    <h3>🔍 Explicação passo a passo</h3>
+    <ul>
+      <li><strong>COUNT(*) FILTER (WHERE data_entrega > data_prevista)</strong>: conta apenas os pedidos entregues com
+        atraso.</li>
+      <li><strong>* 100.0</strong>: converte o resultado em percentual (multiplica por 100).</li>
+      <li><strong>/ COUNT(*)</strong>: divide pelo total de pedidos realizados (todos os registros da tabela).</li>
+      <li><strong>AS percentual_atraso</strong>: nomeia a coluna para facilitar leitura no dashboard.</li>
+      <li><strong>FROM pedidos</strong>: consulta é feita na tabela que contém os dados de pedidos e entregas.</li>
+    </ul>
+  </div>
+
+  <div class="bloco">
+    <h3>🧾 Exemplo de Saída</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Percentual de Atraso</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>12.50%</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h1 id="estoque-parado">🧊 Produtos com Estoque Parado (Sem Venda)</h1>
+
+  <h2>Consulta SQL</h2>
+  <pre><code>SELECT e.produto_id, e.produto_nome, e.quantidade_estoque
+FROM estoque e
+LEFT JOIN vendas v ON e.produto_id = v.produto_id
+WHERE v.pedido_id IS NULL OR v.data_venda < CURRENT_DATE - INTERVAL '90 days';</code></pre>
+
+  <div class="bloco">
+    <h3>📊 Para que serve?</h3>
+    <p>Detecta itens <strong>encalhados</strong> — ideal para <strong>decidir promoções</strong>, <strong>ações de
+        giro</strong> ou <strong>descontinuidade de produto</strong>.</p>
+  </div>
+
+  <div class="bloco">
+    <h3>🔍 Explicação passo a passo</h3>
+    <ul>
+      <li><strong>SELECT e.produto_id, e.produto_nome, e.quantidade_estoque</strong>: retorna o código, nome e
+        quantidade em estoque do produto.</li>
+      <li><strong>FROM estoque e</strong>: usa a tabela <code>estoque</code> como base principal (aliás:
+        <code>e</code>).
+      </li>
+      <li><strong>LEFT JOIN vendas v ON e.produto_id = v.produto_id</strong>: faz junção com a tabela de vendas, para
+        cruzar dados de produto.</li>
+      <li><strong>WHERE v.pedido_id IS NULL</strong>: filtra produtos que nunca foram vendidos.</li>
+      <li><strong>OR v.data_venda &lt; CURRENT_DATE - INTERVAL '90 days'</strong>: ou que não foram vendidos nos últimos
+        90 dias.</li>
+      <li><strong>LEFT JOIN + filtro</strong>: garante que mesmo produtos sem vendas recentes apareçam.</li>
+    </ul>
+  </div>
+
+  <div class="bloco">
+    <h3>🧾 Exemplo de Saída</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>produto_id</th>
+          <th>produto_nome</th>
+          <th>quantidade_estoque</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>103</td>
+          <td>Queijo de Cabra</td>
+          <td>25</td>
+        </tr>
+        <tr>
+          <td>147</td>
+          <td>Embalagem 500ml</td>
+          <td>1.500</td>
+        </tr>
+        <tr>
+          <td>201</td>
+          <td>Fermento Tipo B</td>
+          <td>40</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h1 id="participacao-canais">🥧 Participação de Cada Canal de Venda (Fatia de Mercado)</h1>
+
+  <h2>Consulta SQL</h2>
+  <pre><code>SELECT
+canal_venda,
+SUM(valor_total) AS total,
+ROUND(SUM(valor_total) * 100.0 / (SELECT SUM(valor_total) FROM vendas), 2) AS participacao_percentual
+FROM vendas
+GROUP BY canal_venda
+ORDER BY participacao_percentual DESC;</code></pre>
+
+  <div class="bloco">
+    <h3>📊 Para que serve?</h3>
+    <p>Ideal para <strong>gráficos de pizza</strong> 🥧 ou <strong>barras empilhadas</strong>. Muito utilizado em
+      dashboards de <strong>marketing</strong>, <strong>comercial</strong> e <strong>expansão de canais</strong>.</p>
+  </div>
+
+  <div class="bloco">
+    <h3>🔍 Explicação passo a passo</h3>
+    <ul>
+      <li><strong>canal_venda</strong>: identifica por onde a venda foi feita (Site, App, Loja, etc.).</li>
+      <li><strong>SUM(valor_total) AS total</strong>: soma o valor total vendido por canal.</li>
+      <li><strong>participacao_percentual</strong>: calcula a porcentagem de cada canal no total geral.</li>
+      <li><strong>ROUND(..., 2)</strong>: arredonda para 2 casas decimais — ideal para visualização.</li>
+      <li><strong>GROUP BY canal_venda</strong>: agrupa por canal para calcular os totais e percentuais.</li>
+      <li><strong>ORDER BY participacao_percentual DESC</strong>: exibe os canais em ordem decrescente de participação.
+      </li>
+    </ul>
+  </div>
+
+  <div class="bloco">
+    <h3>🧾 Exemplo de Saída</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>canal_venda</th>
+          <th>total</th>
+          <th>participacao_percentual</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Loja Física</td>
+          <td>R$ 350.000</td>
+          <td>50.00%</td>
+        </tr>
+        <tr>
+          <td>Site</td>
+          <td>R$ 210.000</td>
+          <td>30.00%</td>
+        </tr>
+        <tr>
+          <td>Aplicativo</td>
+          <td>R$ 100.000</td>
+          <td>14.29%</td>
+        </tr>
+        <tr>
+          <td>Telemarketing</td>
+          <td>R$ 40.000</td>
+          <td>5.71%</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h1 id="crescimento-regiao">📈 Crescimento de Vendas por Região</h1>
+
+  <h2>Consulta SQL</h2>
+  <pre><code>WITH receita_mensal AS (
+  SELECT
+    estado,
+    DATE_TRUNC('month', data_venda) AS mes,
+    SUM(valor_total) AS receita
+  FROM vendas
+  GROUP BY estado, mes
+)
+SELECT *,
+  receita - LAG(receita) OVER (PARTITION BY estado ORDER BY mes) AS diferenca,
+  ROUND(
+    ((receita - LAG(receita) OVER (PARTITION BY estado ORDER BY mes)) /
+    NULLIF(LAG(receita) OVER (PARTITION BY estado ORDER BY mes), 0)) * 100,
+    2
+  ) AS crescimento_percentual
+FROM receita_mensal;</code></pre>
+
+  <div class="bloco">
+    <h3>📊 Para que serve?</h3>
+    <p>Usado em <strong>dashboards de crescimento regional</strong>. Ajuda times <strong>comerciais</strong> e de
+      <strong>expansão geográfica</strong> a monitorar o desempenho mensal por estado.
+    </p>
+  </div>
+
+  <div class="bloco">
+    <h3>🔍 Explicação passo a passo</h3>
+    <ul>
+      <li><strong>CTE receita_mensal</strong>: calcula a receita total por <code>estado</code> e <code>mês</code>.</li>
+      <li><strong>LAG(receita)</strong>: compara o valor com o mês anterior dentro do mesmo estado.</li>
+      <li><strong>diferenca</strong>: receita atual - receita anterior.</li>
+      <li><strong>crescimento_percentual</strong>: variação percentual entre os meses, com proteção contra divisão por
+        zero.</li>
+      <li><strong>ROUND(..., 2)</strong>: exibe os percentuais com duas casas decimais.</li>
+    </ul>
+  </div>
+
+  <div class="bloco">
+    <h3>🧾 Exemplo de Saída</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>estado</th>
+          <th>mes</th>
+          <th>receita</th>
+          <th>diferenca</th>
+          <th>crescimento_percentual</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>SP</td>
+          <td>2025-03-01</td>
+          <td>R$ 50.000,00</td>
+          <td>—</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>SP</td>
+          <td>2025-04-01</td>
+          <td>R$ 60.000,00</td>
+          <td>R$ 10.000,00</td>
+          <td>20.00%</td>
+        </tr>
+        <tr>
+          <td>RJ</td>
+          <td>2025-03-01</td>
+          <td>R$ 40.000,00</td>
+          <td>—</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>RJ</td>
+          <td>2025-04-01</td>
+          <td>R$ 35.000,00</td>
+          <td>-R$ 5.000,00</td>
+          <td>-12.50%</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h1 id="sazonalidade">📆 Sazonalidade por Tipo de Produto</h1>
+
+  <h2>Consulta SQL</h2>
+  <pre><code>SELECT
+  EXTRACT(MONTH FROM data_venda) AS mes,
+  categoria,
+  SUM(valor_total) AS total
+FROM vendas
+GROUP BY mes, categoria
+ORDER BY categoria, mes;</code></pre>
+
+  <div class="bloco">
+    <h3>📊 Para que serve?</h3>
+    <p>Usado para <strong>identificar padrões sazonais</strong> de consumo por tipo de produto. Ideal para
+      <strong>planejamento de estoque</strong>, <strong>campanhas promocionais</strong> e <strong>gestão de
+        portfólio</strong>.
+    </p>
+  </div>
+
+  <div class="bloco">
+    <h3>🔍 Explicação passo a passo</h3>
+    <ul>
+      <li><strong>EXTRACT(MONTH FROM data_venda) AS mes</strong>: extrai o mês da data de venda (1 a 12).</li>
+      <li><strong>categoria</strong>: representa a categoria do produto (ex: Bebidas, Laticínios, etc).</li>
+      <li><strong>SUM(valor_total)</strong>: soma o total vendido para cada mês e categoria.</li>
+      <li><strong>GROUP BY mes, categoria</strong>: organiza os dados para análise cruzada por tempo e tipo de produto.
+      </li>
+      <li><strong>ORDER BY categoria, mes</strong>: facilita a leitura cronológica de cada categoria.</li>
+    </ul>
+  </div>
+
+  <div class="bloco">
+    <h3>🧾 Exemplo de Saída</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>mês</th>
+          <th>categoria</th>
+          <th>total</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>Bebidas</td>
+          <td>R$ 12.000,00</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>Bebidas</td>
+          <td>R$ 14.500,00</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>Bebidas</td>
+          <td>R$ 10.000,00</td>
+        </tr>
+        <tr>
+          <td>1</td>
+          <td>Laticínios</td>
+          <td>R$ 18.200,00</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>Laticínios</td>
+          <td>R$ 22.800,00</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>Laticínios</td>
+          <td>R$ 19.100,00</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</body>
+
+</html>
